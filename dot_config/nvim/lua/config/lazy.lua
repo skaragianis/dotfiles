@@ -177,20 +177,6 @@ require("lazy").setup({
       },
     },
     {
-      "nvim-mini/mini.pairs",
-      version = false,
-      event = "InsertEnter",
-      opts = {},
-      config = function(_, opts)
-        require("mini.pairs").setup(opts)
-        -- mini.pairs skips <CR>/<BS> if any mapping exists when it loads, e.g.
-        -- a Telescope prompt's buffer-local <CR>, so map them globally ourselves
-        local map_opts = { expr = true, replace_keycodes = false }
-        vim.keymap.set("i", "<CR>", "v:lua.MiniPairs.cr()", vim.tbl_extend("force", map_opts, { desc = "MiniPairs <CR>" }))
-        vim.keymap.set("i", "<BS>", "v:lua.MiniPairs.bs()", vim.tbl_extend("force", map_opts, { desc = "MiniPairs <BS>" }))
-      end,
-    },
-    {
       "refractalize/oil-git-status.nvim",
 
       dependencies = {
@@ -286,11 +272,6 @@ require("lazy").setup({
           end,
         })
       end,
-    },
-    {
-      "windwp/nvim-ts-autotag",
-      ft = { "typescriptreact", "javascriptreact", "html", "vue" },
-      opts = {},
     },
     {
       "nvim-telescope/telescope.nvim",
