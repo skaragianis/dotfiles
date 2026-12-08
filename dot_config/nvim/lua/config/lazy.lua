@@ -177,6 +177,65 @@ require("lazy").setup({
       },
     },
     {
+      "nvim-mini/mini.pairs",
+      version = false,
+      event = "InsertEnter",
+      opts = {
+        -- only braces get paired; everything else is typed literally
+        mappings = {
+          ["("] = false,
+          ["["] = false,
+          [")"] = false,
+          ["]"] = false,
+          ['"'] = false,
+          ["'"] = false,
+          ["`"] = false,
+        },
+      },
+      config = function(_, opts)
+        require("mini.pairs").setup(opts)
+
+        -- true when the cursor sits inside a treesitter string or comment node
+        local function in_string_or_comment()
+          local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+          row = row - 1
+          local ok, parser = pcall(vim.treesitter.get_parser, 0)
+          if not ok or not parser then
+            return false
+          end
+          parser:parse({ row, row + 1 })
+          local node = vim.treesitter.get_node({ pos = { row, math.max(col - 1, 0) }, ignore_injections = false })
+          while node do
+            local t = node:type()
+            local is_comment = t:find("comment") ~= nil
+            if is_comment or t:find("string") then
+              local sr, sc, er, ec = node:range()
+              local starts_before = sr < row or (sr == row and sc < col)
+              -- line comments end at EOL, so the cursor can sit right at their end
+              local ends_after = er > row or (er == row and (ec > col or (is_comment and ec == col)))
+              if starts_before and ends_after then
+                return true
+              end
+            end
+            node = node:parent()
+          end
+          return false
+        end
+
+        local map_opts = { expr = true, replace_keycodes = false }
+        vim.keymap.set("i", "{", function()
+          if in_string_or_comment() then
+            return "{"
+          end
+          return MiniPairs.open("{}", "[^\\].")
+        end, vim.tbl_extend("force", map_opts, { desc = "MiniPairs { (skips strings/comments)" }))
+        -- mini.pairs skips <CR>/<BS> if any mapping exists when it loads, e.g.
+        -- a Telescope prompt's buffer-local <CR>, so map them globally ourselves
+        vim.keymap.set("i", "<CR>", "v:lua.MiniPairs.cr()", vim.tbl_extend("force", map_opts, { desc = "MiniPairs <CR>" }))
+        vim.keymap.set("i", "<BS>", "v:lua.MiniPairs.bs()", vim.tbl_extend("force", map_opts, { desc = "MiniPairs <BS>" }))
+      end,
+    },
+    {
       "refractalize/oil-git-status.nvim",
 
       dependencies = {
