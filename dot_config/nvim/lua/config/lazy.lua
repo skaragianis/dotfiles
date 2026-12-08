@@ -181,11 +181,11 @@ require("lazy").setup({
       version = false,
       event = "InsertEnter",
       opts = {
-        -- only braces get paired; everything else is typed literally
+        -- only braces get paired; everything else is typed literally, except
+        -- `)` which types over an existing `)` (e.g. after blink's auto `()`)
         mappings = {
           ["("] = false,
           ["["] = false,
-          [")"] = false,
           ["]"] = false,
           ['"'] = false,
           ["'"] = false,
