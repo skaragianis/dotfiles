@@ -181,15 +181,17 @@ require("lazy").setup({
       version = false,
       event = "InsertEnter",
       opts = {
-        -- only braces get paired; everything else is typed literally, except
-        -- `)` which types over an existing `)` (e.g. after blink's auto `()`)
+        -- only braces get paired. ) ] > " ' type over the same char when it's
+        -- next to the cursor (e.g. blink's auto `()`), otherwise insert normally
         mappings = {
           ["("] = false,
           ["["] = false,
-          ["]"] = false,
-          ['"'] = false,
-          ["'"] = false,
           ["`"] = false,
+          [")"] = { action = "close", pair = "()", neigh_pattern = "^[^\\]" },
+          ["]"] = { action = "close", pair = "[]", neigh_pattern = "^[^\\]" },
+          [">"] = { action = "close", pair = "<>", neigh_pattern = "^[^\\]", register = { bs = false, cr = false } },
+          ['"'] = { action = "close", pair = '""', neigh_pattern = "^[^\\]", register = { bs = false, cr = false } },
+          ["'"] = { action = "close", pair = "''", neigh_pattern = "^[^\\]", register = { bs = false, cr = false } },
         },
       },
       config = function(_, opts)
@@ -231,7 +233,21 @@ require("lazy").setup({
         end, vim.tbl_extend("force", map_opts, { desc = "MiniPairs { (skips strings/comments)" }))
         -- mini.pairs skips <CR>/<BS> if any mapping exists when it loads, e.g.
         -- a Telescope prompt's buffer-local <CR>, so map them globally ourselves
-        vim.keymap.set("i", "<CR>", "v:lua.MiniPairs.cr()", vim.tbl_extend("force", map_opts, { desc = "MiniPairs <CR>" }))
+        -- <CR> right after an unclosed `[` (rest of line empty or only closers
+        -- like `)`, `;`, `,`) adds the `]` and expands the block, like `{}`
+        local open_bracket_block = vim.api.nvim_replace_termcodes("]<C-g>U<Left><CR><C-o>O", true, true, true)
+        vim.keymap.set("i", "<CR>", function()
+          local col = vim.api.nvim_win_get_cursor(0)[2]
+          local line = vim.api.nvim_get_current_line()
+          if
+            line:sub(col, col) == "["
+            and line:sub(col + 1):match("^[%s%)};,]*$")
+            and not in_string_or_comment()
+          then
+            return open_bracket_block
+          end
+          return MiniPairs.cr()
+        end, vim.tbl_extend("force", map_opts, { desc = "MiniPairs <CR> (+ expands unclosed [)" }))
         vim.keymap.set("i", "<BS>", "v:lua.MiniPairs.bs()", vim.tbl_extend("force", map_opts, { desc = "MiniPairs <BS>" }))
       end,
     },
