@@ -14,24 +14,16 @@ vim.opt.rtp:prepend(lazypath)
 require("lazy").setup({
   spec = {
     {
-      "navarasu/onedark.nvim",
+      "catppuccin/nvim",
+      name = "catppuccin",
       lazy = false,
       priority = 1000, -- Forces Neovim to load this theme first to prevent visual flickering
       config = function()
-        require('onedark').setup({
-          -- Options: 'dark', 'darker', 'cool', 'deep', 'warm', 'warmer', or 'light'
-          style = 'dark', -- 'dark' provides the exact, faithful match to Zed's default
-
-          -- Optional: Ensure syntax matching feels right with modern Neovim
-          code_style = {
-            comments = 'italic',
-            keywords = 'none',
-            functions = 'none',
-            strings = 'none',
-            variables = 'none'
-          },
+        require("catppuccin").setup({
+          -- Options: 'latte' (light), 'frappe', 'macchiato', 'mocha' (darkest)
+          flavour = "mocha",
         })
-        require('onedark').load()
+        vim.cmd.colorscheme("catppuccin")
       end,
     },
     {
