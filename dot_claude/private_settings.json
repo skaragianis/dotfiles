@@ -50,7 +50,7 @@
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
   "includeGitInstructions": false,
-  "enableArtifact": false,
+  "enableArtifact": true,
   "disableBundledSkills": true,
   "disableWorkflows": true,
   "disableRemoteControl": false,
