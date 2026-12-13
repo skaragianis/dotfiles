@@ -23,10 +23,26 @@ vim.keymap.set("n", "n", "nzzzv", { desc = "Next search match and center" })
 vim.keymap.set("n", "N", "Nzzzv", { desc = "Prev search match and center" })
 vim.keymap.set("n", "<C-f>", "<C-f>zz", { desc = "Page down and center" })
 vim.keymap.set("n", "<C-b>", "<C-b>zz", { desc = "Page up and center" })
-vim.keymap.set('n', '<C-h>', ':TmuxNavigateLeft<CR>', { silent = true })
-vim.keymap.set('n', '<C-j>', ':TmuxNavigateDown<CR>', { silent = true })
-vim.keymap.set('n', '<C-k>', ':TmuxNavigateUp<CR>', { silent = true })
-vim.keymap.set('n', '<C-l>', ':TmuxNavigateRight<CR>', { silent = true })
+-- Move between splits; at the edge, carry on into the next tmux or Rex pane.
+-- Both pass these keys to Neovim (see ~/.tmux.conf and ~/.config/rex/init.lua),
+-- so Neovim has to hand focus back. tmux goes first, as it may run inside Rex.
+local function navigate(key, dir, tmux_flag)
+  vim.keymap.set('n', '<C-' .. key .. '>', function()
+    local win = vim.api.nvim_get_current_win()
+    vim.cmd.wincmd(key)
+    if vim.api.nvim_get_current_win() ~= win then return end
+    if vim.env.TMUX then
+      vim.system({ 'tmux', 'select-pane', '-t', vim.env.TMUX_PANE, tmux_flag })
+    elseif vim.env.REX_BLOCK then
+      vim.system({ 'rex', 'focus', dir })
+    end
+  end, { silent = true, desc = 'Focus ' .. dir })
+end
+
+navigate('h', 'left', '-L')
+navigate('j', 'down', '-D')
+navigate('k', 'up', '-U')
+navigate('l', 'right', '-R')
 vim.keymap.set("n", "<C-w>|", "<C-w>v", { desc = "Split right" })
 vim.keymap.set("n", "<C-w>-", "<C-w>s", { desc = "Split below" })
 vim.keymap.set("n", "<C-w>%", "<C-w>v", { desc = "Split right" })

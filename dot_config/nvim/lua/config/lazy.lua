@@ -106,9 +106,6 @@ require("lazy").setup({
       end
     },
     {
-      "christoomey/vim-tmux-navigator",
-    },
-    {
       "nvim-neo-tree/neo-tree.nvim",
       branch = "v3.x",
       lazy = false,
