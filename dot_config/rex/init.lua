@@ -12,6 +12,12 @@ bind('j', "pane.focus", { direction = "down" })
 bind('k', "pane.focus", { direction = "up" })
 bind('l', "pane.focus", { direction = "right" })
 
+-- prefix + HJKL moves the pane itself (~/.tmux.conf swap-pane bindings).
+bind('shift+h', "pane.move", { direction = "left" })
+bind('shift+j', "pane.move", { direction = "down" })
+bind('shift+k', "pane.move", { direction = "up" })
+bind('shift+l', "pane.move", { direction = "right" })
+
 -- Replaced by the vim-aware navigation below (like vim-tmux-navigator):
 -- rex.bind('ctrl+h', "pane.focus", { direction = "left" })
 -- rex.bind('ctrl+j', "pane.focus", { direction = "down" })
