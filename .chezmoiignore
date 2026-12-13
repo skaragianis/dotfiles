@@ -7,6 +7,11 @@
 # paths leak onto the Debian VM.
 .config/fish/fish_variables
 
+# Points at the CLI inside Rex.app; Linux has its own rex on PATH.
+{{ if ne .chezmoi.os "darwin" }}
+.config/fish/functions/rex.fish
+{{ end }}
+
 # Ignore Neovim state caches & histories
 .config/nvim/undo/
 .config/nvim/view/
