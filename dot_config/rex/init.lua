@@ -57,6 +57,11 @@ rex.bind("shift+cmd+k", "session.switch")
 -- ~/.tmux.conf:32 (bind |) is the ctrl+b>shift+\ line above, replacing the old one in place.
 rex.bind("ctrl+b>r", "client.config.reload")                      -- ~/.tmux.conf:8
 rex.bind("ctrl+b>-", "pane.split", { direction = "down" })        -- ~/.tmux.conf:33
+-- prefix + n/p moves between tabs, prefix + )/( between sessions (tmux defaults).
+rex.bind("ctrl+b>n", "client.tab.next")
+rex.bind("ctrl+b>p", "client.tab.previous")
+rex.bind("ctrl+b>shift+0", "session.next")
+rex.bind("ctrl+b>shift+9", "session.previous")
 -- ctrl+b starts sequences, so pressing it twice sends ctrl+b to the program.
 rex.bind("ctrl+b>ctrl+b", "pane.send_key", { key = "ctrl+b" })
 
