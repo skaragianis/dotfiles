@@ -524,7 +524,16 @@ require("lazy").setup({
         keymap = { preset = "super-tab" },
 
         -- (Default) Only show the documentation popup when manually triggered
-        completion = { documentation = { auto_show = false } },
+        completion = {
+          documentation = { auto_show = false },
+          menu = {
+            -- don't pop up over a minuet suggestion; C-space still opens the menu
+            auto_show = function()
+              local ok, virtualtext = pcall(require, "minuet.virtualtext")
+              return not (ok and virtualtext.action.is_visible())
+            end,
+          },
+        },
 
         -- (Default) list of enabled providers defined so that you can extend it
         -- elsewhere in your config, without redefining it, due to `opts_extend`
@@ -534,6 +543,45 @@ require("lazy").setup({
         -- You may use a lua implementation instead by using `implementation = "lua"`
         -- See the fuzzy documentation for more information
         fuzzy = { implementation = "rust" },
+      },
+    },
+    {
+      -- AI completion as ghost text; needs ANTHROPIC_API_KEY in the environment
+      "milanglacier/minuet-ai.nvim",
+      dependencies = { "nvim-lua/plenary.nvim" },
+      lazy = false, -- auto_trigger_ft hooks FileType, so load before any file opens
+      opts = {
+        provider = "claude",
+        provider_options = {
+          claude = {
+            model = "claude-haiku-5-5",
+            api_key = "ANTHROPIC_API_KEY", -- name of the env var, not the key
+            -- Haiku 5.5 thinks by default, which is slow and eats into max_tokens
+            optional = { thinking = { type = "disabled" } },
+          },
+        },
+        virtualtext = {
+          -- filetypes that complete as you type; elsewhere only on <A-]>/<A-[>
+          auto_trigger_ft = {
+            "go",
+            "rust",
+            "lua",
+            "python",
+            "typescript",
+            "typescriptreact",
+            "javascript",
+            "javascriptreact",
+          },
+          show_on_completion_menu = false, -- stay out of the way of blink's menu
+          keymap = {
+            accept = "<A-A>",
+            accept_line = "<A-a>",
+            accept_word = "<A-w>",
+            next = "<A-]>",
+            prev = "<A-[>",
+            dismiss = "<A-e>",
+          },
+        },
       },
     },
   },
