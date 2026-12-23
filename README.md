@@ -10,6 +10,10 @@ Warning: This might not be for you. If you'd like to try it, you should make a f
 
 ```bash
 defaults write -g ApplePressAndHoldEnabled -bool false
+
+# Rex: left Option sends Alt (for Neovim), right Option types special characters.
+# Quit Rex before running this.
+defaults write com.superlogical.rex Workspace.terminalOptionKeyBehavior -string leftActsAsAlt
 ```
 
 ### Install homebrew
